@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="matcha-light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="고려대학교 사회학과 학생이 개발하는 나만의 똑똑한 음악 큐레이션 서비스, KU-Play. 현재 기분과 상황에 맞춰 맞춤형 음악과 플레이리스트를 생성해 드립니다.">
+  <title>KU-Play | 스마트 개인 맞춤형 음악 추천 및 보관함</title>
+  
+  <!-- CSS Link -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Floating Neon Glow Background Blobs -->
+  <div class="glow-container" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo-section">
+      <h1 id="app-logo">🎵 KU-Play <span style="font-size: 1rem; opacity: 0.8; font-weight: 500;">v1.0</span></h1>
+      <p id="app-subtitle">고려대학교 사회학과 개인 맞춤형 음악 추천 & 플레이리스트</p>
+    </div>
+    
+    <!-- Theme Switcher -->
+    <div class="theme-switch" id="theme-selectors" role="group" aria-label="테마 선택">
+      <button class="theme-btn active" id="theme-btn-matcha" data-theme="matcha-light">
+        🍵 Matcha Green
+      </button>
+      <button class="theme-btn" id="theme-btn-crimson" data-theme="ku-crimson">
+        🦅 KU Crimson
+      </button>
+    </div>
+  </header>
+
+  <!-- App Wrapper -->
+  <div class="app-container">
+    <!-- Left Side: Main Interactions -->
+    <main class="main-content">
+      <!-- 1단계: 사용자 상태 입력 받기 -->
+      <section class="mood-picker-card" aria-labelledby="mood-section-title">
+        <h2 class="section-title" id="mood-section-title">
+          1단계: 나의 기분 / 상황 선택하기
+          <span class="badge">Mood Selector</span>
+        </h2>
+        <p style="color: var(--text-sub); margin-bottom: 1.2rem; font-size: 0.9rem;">
+          지금 이 순간, 당신의 마음을 가장 잘 나타내는 단어나 상황을 하나 골라주세요.
+        </p>
+        
+        <!-- Mood Tag Buttons -->
+        <div class="mood-tags-grid" id="mood-tags-container">
+          <button class="mood-tag-btn" id="tag-joy" data-mood="기쁨">
+            <span class="icon">🤩</span> 기쁨
+          </button>
+          <button class="mood-tag-btn" id="tag-sad" data-mood="슬픔">
+            <span class="icon">😢</span> 슬픔
+          </button>
+          <button class="mood-tag-btn" id="tag-study" data-mood="공부할 때">
+            <span class="icon">📚</span> 공부할 때
+          </button>
+          <button class="mood-tag-btn" id="tag-workout" data-mood="운동할 때">
+            <span class="icon">⚡</span> 운동할 때
+          </button>
+          <button class="mood-tag-btn" id="tag-comfort" data-mood="위로가 필요할 때">
+            <span class="icon">🩹</span> 위로가 필요할 때
+          </button>
+          <button class="mood-tag-btn" id="tag-midnight" data-mood="새벽 감성">
+            <span class="icon">🌌</span> 새벽 감성
+          </button>
+        </div>
+        
+        <!-- Submit Button -->
+        <button class="recommend-trigger-btn" id="recommend-btn">
+          ✨ 맞춤형 음악 추천받기
+        </button>
+      </section>
+
+      <!-- 2단계 & 3단계: 결과 노출 및 액션 -->
+      <section class="results-section" id="results-section" aria-labelledby="results-title">
+        <div class="results-header">
+          <h2 class="section-title" id="results-title">
+            2단계: 당신을 위한 음악 리스트
+            <span class="badge" id="results-badge">Recommended</span>
+          </h2>
+          <span class="results-count" id="results-count-text">태그를 선택하고 추천을 받아보세요.</span>
+        </div>
+        
+        <div class="results-grid" id="results-grid">
+          <!-- Empty State (Initial View) -->
+          <div class="empty-state">
+            <div class="icon">🎵</div>
+            <h3>준비 완료!</h3>
+            <p>위에서 기분이나 상황 태그를 선택한 후, '맞춤형 음악 추천받기' 버튼을 누르면 딱 맞는 노래 리스트를 선곡해 드립니다.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right Side: 플레이리스트 보관함 -->
+    <aside class="playlist-sidebar" aria-labelledby="playlist-title-header">
+      <div class="playlist-header">
+        <h2 class="playlist-title" id="playlist-title-header">
+          📁 내 보관함
+          <span class="playlist-count-badge" id="playlist-count">0</span>
+        </h2>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">쿠플 플레이리스트</span>
+      </div>
+      
+      <div class="playlist-items" id="playlist-items">
+        <!-- Will be dynamically populated or empty state -->
+        <div class="playlist-empty">
+          <div style="font-size: 2rem;">🎵</div>
+          <p>보관함이 비어 있습니다.<br>추천 카드에서 ♥ 버튼을 눌러 담아보세요!</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Bottom Player Bar (Persistent) -->
+  <footer class="player-bar-container" id="player-bar" aria-label="오디오 재생기">
+    <div class="player-bar-grid">
+      <!-- Current Song Meta -->
+      <div class="player-current-song">
+        <img src="" alt="Album Cover" class="player-cover" id="player-cover">
+        <div class="player-song-details">
+          <div class="player-song-title" id="player-title">선택된 곡 없음</div>
+          <div class="player-song-artist" id="player-artist">재생을 시작하려면 클릭하세요</div>
+        </div>
+      </div>
+      
+      <!-- Central Controls -->
+      <div class="player-controls-container">
+        <div class="player-control-buttons">
+          <button class="player-control-btn" id="player-prev" title="이전 곡 (시뮬레이션)">⏮</button>
+          <button class="player-control-btn play-toggle" id="player-play-btn" title="재생/일시정지">▶</button>
+          <button class="player-control-btn" id="player-next" title="다음 곡 (시뮬레이션)">⏭</button>
+        </div>
+        <div class="player-progress-bar-wrapper">
+          <span class="player-time" id="play-time-current">0:00</span>
+          <div class="player-progress-track" id="progress-track" role="slider" aria-valuemin="0" aria-valuemax="180" aria-valuenow="0">
+            <div class="player-progress-fill" id="progress-fill"></div>
+          </div>
+          <span class="player-time" id="play-time-total">3:00</span>
+        </div>
+      </div>
+      
+      <!-- Extra Controls (Visualizer & Volume Synth) -->
+      <div class="player-extra-controls">
+        <!-- Canvas Visualizer -->
+        <div class="visualizer-wrapper" title="가상 오디오 비주얼라이저">
+          <canvas class="visualizer-canvas" id="visualizer" width="100" height="32"></canvas>
+        </div>
+        
+        <!-- Volume/Mute controls -->
+        <div class="volume-control">
+          <span id="volume-icon" style="cursor: pointer;" title="음소거 토글">🔇</span>
+          <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.05" value="0" title="음량 조절 (신디사이저 소리가 들립니다)">
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Popup (음악 비하인드 스토리) -->
+  <div class="modal-overlay" id="modal-overlay" aria-hidden="true" role="dialog">
+    <div class="modal-content">
+      <button class="modal-close-btn" id="modal-close" aria-label="닫기">×</button>
+      
+      <div class="modal-header-section">
+        <img src="" alt="Album Cover" class="modal-cover" id="modal-cover">
+        <div class="modal-meta">
+          <h3 class="modal-title" id="modal-title">곡 제목</h3>
+          <p class="modal-artist" id="modal-artist">아티스트</p>
+          <div class="modal-tags" id="modal-tags-wrapper">
+            <!-- Tags will go here -->
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-body">
+        <div class="story-heading">💡 곡에 얽힌 흥미로운 비하인드 스토리</div>
+        <p class="story-text" id="modal-story-text">
+          이 노래는 비 오는 새벽에 만들어졌습니다. 잔잔한 감성을 느껴보세요.
+        </p>
+      </div>
+      
+      <div class="modal-links-section">
+        <div class="links-heading">🎧 지금 즉시 감상하기 (외부 플랫폼 연동)</div>
+        <div class="streaming-links-grid">
+          <a href="#" target="_blank" class="streaming-link-btn youtube-btn" id="modal-yt-link">
+            🔴 YouTube
+          </a>
+          <a href="#" target="_blank" class="streaming-link-btn spotify-btn" id="modal-spotify-link">
+            🟢 Spotify
+          </a>
+          <a href="#" target="_blank" class="streaming-link-btn apple-btn" id="modal-apple-link">
+            💖 Apple Music
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Warning Dialog (Toast alert) -->
+  <div class="toast-alert" id="toast-alert" role="alert">
+    태그를 선택해 주세요!
+  </div>
+
+  <!-- JS Links (Order is important: database first, then app logic) -->
+  <script src="songs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
